@@ -11,7 +11,7 @@
 
     <main class="max-w-4xl mx-auto px-3 pt-3 space-y-2.5">
 
-        <!-- 青いヘッダー枠（本日の合計 ＋ 新規登録 ＋ 全クリア） -->
+        <!-- 青いヘッダー枠（本日の合計 ＋ ガソリン代 ＋ 新規登録 ＋ 全クリア） -->
         <header class="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl shadow-sm px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
@@ -23,24 +23,34 @@
                 <p class="text-[11px] text-blue-100 leading-tight mt-0.5">事務所 ⇄ 訪問先 ⇄ 事務所（1往復/セット）</p>
             </div>
 
-            <!-- 本日の合計枠（新規登録ボタン・全クリアボタンを内包） -->
-            <div class="bg-blue-800/60 border border-blue-400/35 rounded-lg px-3 py-1.5 flex items-center gap-2.5 shrink-0">
-                <div class="leading-tight">
-                    <div class="text-[10px] text-blue-100 font-medium">本日の合計</div>
-                    <div class="text-lg sm:text-xl font-extrabold leading-none mt-0.5">
-                        <span id="totalKm">0.0</span><span class="text-xs font-semibold ml-0.5">km</span>
+            <!-- 本日の合計枠（合計距離の横にガソリン代・新規登録・全クリアを配置） -->
+            <div class="bg-blue-800/60 border border-blue-400/35 rounded-lg px-3 py-1.5 flex flex-wrap items-center gap-3 shrink-0">
+                <div class="flex items-baseline gap-3 leading-tight">
+                    <div>
+                        <div class="text-[10px] text-blue-100 font-medium">本日の合計</div>
+                        <div class="text-lg sm:text-xl font-extrabold leading-none mt-0.5">
+                            <span id="totalKm">0</span><span class="text-xs font-semibold ml-0.5">km</span>
+                        </div>
+                    </div>
+                    <div class="border-l border-blue-400/30 pl-3">
+                        <div class="text-[10px] text-blue-100 font-medium">ガソリン代（15円/km）</div>
+                        <div class="text-lg sm:text-xl font-extrabold leading-none mt-0.5 text-amber-200">
+                            <span id="gasCost">0</span><span class="text-xs font-semibold ml-0.5">円</span>
+                        </div>
                     </div>
                 </div>
 
-                <button id="openAddModalBtn" type="button" class="bg-slate-900 hover:bg-slate-800 active:bg-black text-white text-[11px] font-bold px-2.5 py-1.5 rounded-md flex items-center gap-1 transition shadow-2xs">
-                    <i class="fa-solid fa-plus text-[10px]"></i>
-                    <span>新規登録</span>
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button id="openAddModalBtn" type="button" class="bg-slate-900 hover:bg-slate-800 active:bg-black text-white text-[11px] font-bold px-2.5 py-1.5 rounded-md flex items-center gap-1 transition shadow-2xs">
+                        <i class="fa-solid fa-plus text-[10px]"></i>
+                        <span>新規登録</span>
+                    </button>
 
-                <button id="clearAllBtn" type="button" class="bg-white/15 hover:bg-white/25 active:bg-white/30 text-white border border-white/35 rounded-md px-2.5 py-1.5 text-[11px] font-bold flex items-center gap-1 transition">
-                    <i class="fa-solid fa-rotate-right text-[10px]"></i>
-                    <span>全クリア</span>
-                </button>
+                    <button id="clearAllBtn" type="button" class="bg-white/15 hover:bg-white/25 active:bg-white/30 text-white border border-white/35 rounded-md px-2.5 py-1.5 text-[11px] font-bold flex items-center gap-1 transition">
+                        <i class="fa-solid fa-rotate-right text-[10px]"></i>
+                        <span>全クリア</span>
+                    </button>
+                </div>
             </div>
         </header>
 
@@ -105,6 +115,8 @@
             TRIPS: 'visit_nav_trips_v2'
         };
 
+        const GAS_RATE_PER_KM = 15;
+
         const INITIAL_DESTINATIONS = [
             { id: 'd1', name: '自宅', oneWay: 21.0 },
             { id: 'd2', name: '渡辺', oneWay: 1.4 },
@@ -139,6 +151,13 @@
 
         function fmtDecimal(n) {
             return Number(n || 0).toFixed(1);
+        }
+
+        // 10.4以下は10、10.5以上は11になる四捨五入（浮動小数の誤差を補正）
+        function roundDistanceKm(rawKm) {
+            const num = Number(rawKm || 0);
+            const cleanOneDecimal = Math.round((num + Number.EPSILON) * 10) / 10;
+            return Math.round(cleanOneDecimal);
         }
 
         function esc(str) {
@@ -192,11 +211,18 @@
             const area = document.getElementById('tripListArea');
             const countText = document.getElementById('tripCountText');
             const totalEl = document.getElementById('totalKm');
+            const gasEl = document.getElementById('gasCost');
 
             countText.textContent = `${trips.length}件`;
 
-            const total = trips.reduce((acc, t) => acc + Number(t.km), 0);
-            totalEl.textContent = fmtDecimal(total);
+            const rawTotal = trips.reduce((acc, t) => acc + Number(t.km), 0);
+            const roundedKm = roundDistanceKm(rawTotal);
+            const gasCost = roundedKm * GAS_RATE_PER_KM;
+
+            totalEl.textContent = roundedKm.toLocaleString('ja-JP');
+            if (gasEl) {
+                gasEl.textContent = gasCost.toLocaleString('ja-JP');
+            }
 
             if (trips.length === 0) {
                 area.className = 'text-center py-3 text-xs text-slate-400 max-h-40 overflow-y-auto pr-0.5';
