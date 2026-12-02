@@ -11,10 +11,10 @@
 
     <main class="max-w-4xl mx-auto px-3 pt-3 space-y-2.5">
 
-        <!-- 青いヘッダー枠（本日の合計 ＋ ガソリン代 ＋ 新規登録 ＋ 全クリア） -->
-        <header class="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl shadow-sm px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- 青いヘッダー枠（スマホでもはみ出さない折り返しレイアウト） -->
+        <header class="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl shadow-sm p-3 sm:px-4 sm:py-2.5 space-y-2.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5">
             <div class="min-w-0">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center justify-between sm:justify-start gap-2">
                     <h1 class="font-bold text-base sm:text-lg leading-tight truncate">訪問看護 往復距離ナビ</h1>
                     <button id="resetDefaultBtn" type="button" class="text-[10px] text-blue-200 hover:text-white underline transition shrink-0">
                         初期リストに戻す
@@ -23,34 +23,37 @@
                 <p class="text-[11px] text-blue-100 leading-tight mt-0.5">事務所 ⇄ 訪問先 ⇄ 事務所（1往復/セット）</p>
             </div>
 
-            <!-- 集計カード群 ＋ 操作ボタン -->
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <!-- 本日の合計カード -->
-                <div class="bg-blue-950/55 border border-blue-300/30 rounded-lg px-3 py-1.5 min-w-[96px]">
-                    <div class="text-[10px] text-blue-100 font-semibold tracking-wide">本日の合計</div>
-                    <div class="flex items-baseline gap-0.5 mt-0.5 leading-none">
-                        <span id="totalKm" class="text-xl sm:text-2xl font-black text-white tabular-nums">0</span>
-                        <span class="text-xs font-bold text-blue-100">km</span>
+            <!-- 集計カード群 ＋ 操作ボタン（スマホ幅で折り返し・はみ出し防止） -->
+            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto min-w-0">
+                <!-- 本日の合計＆ガソリン代 -->
+                <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+                    <!-- 本日の合計カード -->
+                    <div class="bg-blue-950/55 border border-blue-300/30 rounded-lg px-2.5 py-1.5 sm:px-3 sm:min-w-[96px]">
+                        <div class="text-[10px] text-blue-100 font-semibold tracking-wide">本日の合計</div>
+                        <div class="flex items-baseline gap-0.5 mt-0.5 leading-none">
+                            <span id="totalKm" class="text-xl sm:text-2xl font-black text-white tabular-nums">0</span>
+                            <span class="text-xs font-bold text-blue-100">km</span>
+                        </div>
                     </div>
-                </div>
 
-                <!-- ガソリン代カード -->
-                <div class="bg-blue-950/55 border border-amber-300/35 rounded-lg px-3 py-1.5 min-w-[126px]">
-                    <div class="text-[10px] text-amber-100/90 font-semibold tracking-wide">ガソリン代 <span class="text-[9px] text-blue-200 font-normal">(15円/km)</span></div>
-                    <div class="flex items-baseline gap-0.5 mt-0.5 leading-none">
-                        <span id="gasCost" class="text-xl sm:text-2xl font-black text-amber-300 tabular-nums">0</span>
-                        <span class="text-xs font-bold text-amber-200">円</span>
+                    <!-- ガソリン代カード -->
+                    <div class="bg-blue-950/55 border border-amber-300/35 rounded-lg px-2.5 py-1.5 sm:px-3 sm:min-w-[126px]">
+                        <div class="text-[10px] text-amber-100/90 font-semibold tracking-wide truncate">ガソリン代 <span class="text-[9px] text-blue-200 font-normal">(15円/km)</span></div>
+                        <div class="flex items-baseline gap-0.5 mt-0.5 leading-none">
+                            <span id="gasCost" class="text-xl sm:text-2xl font-black text-amber-300 tabular-nums">0</span>
+                            <span class="text-xs font-bold text-amber-200">円</span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- 新規登録・全クリアボタン -->
-                <div class="flex items-center gap-1.5 pl-0.5">
-                    <button id="openAddModalBtn" type="button" class="bg-slate-900 hover:bg-slate-800 active:bg-black text-white text-[11px] font-bold px-2.5 py-2 rounded-lg flex items-center gap-1 transition shadow-2xs">
+                <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
+                    <button id="openAddModalBtn" type="button" class="bg-slate-900 hover:bg-slate-800 active:bg-black text-white text-[11px] font-bold px-2.5 py-1.5 sm:py-2 rounded-lg flex items-center justify-center gap-1 transition shadow-2xs shrink-0">
                         <i class="fa-solid fa-plus text-[10px]"></i>
                         <span>新規登録</span>
                     </button>
 
-                    <button id="clearAllBtn" type="button" class="bg-white/15 hover:bg-white/25 active:bg-white/30 text-white border border-white/35 rounded-lg px-2.5 py-2 text-[11px] font-bold flex items-center gap-1 transition">
+                    <button id="clearAllBtn" type="button" class="bg-white/15 hover:bg-white/25 active:bg-white/30 text-white border border-white/35 rounded-lg px-2.5 py-1.5 sm:py-2 text-[11px] font-bold flex items-center justify-center gap-1 transition shrink-0">
                         <i class="fa-solid fa-rotate-right text-[10px]"></i>
                         <span>全クリア</span>
                     </button>
